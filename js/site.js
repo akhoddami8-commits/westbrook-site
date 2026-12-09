@@ -140,11 +140,13 @@
   function setErr(id, msg){ var f=$(id), e=$(id+'-err'); if(e) e.textContent=msg; var w=f&&f.closest('.field'); if(w) w.classList.add('invalid'); if(f) f.setAttribute('aria-invalid','true'); if(f&&e) f.setAttribute('aria-describedby', id+'-err'); }
   function clearErr(id){ var f=$(id), e=$(id+'-err'); if(e) e.textContent=''; var w=f&&f.closest('.field'); if(w) w.classList.remove('invalid'); if(f) f.removeAttribute('aria-invalid'); }
   ['parent_first','parent_last','email','phone','postal','child_name','child_dob'].forEach(function(id){ $(id).addEventListener('input', function(){ clearErr(id); }); });
-  $('consent').addEventListener('change', function(){ $('consent-err').textContent=''; });
+  $('consent').addEventListener('change', function(){ $('consent-err').textContent=''; var s=$('form-status'); s.textContent=''; s.classList.remove('error'); });
 
-  function validate(){
-    var first = null, ok = true;
+  // only: 0 checks "About you", 1 checks "Your child", 2 checks consent. Left out, it checks everything.
+  function validate(only){
+    var first = null, ok = true, all = (only === undefined);
     function need(id, msg){ if(!$(id).value.trim()){ setErr(id, msg); ok = false; first = first || id; } }
+    if(all || only === 0){
     need('parent_first', 'Enter your first name.');
     need('parent_last', 'Enter your last name.');
     var em = $('email').value.trim();
@@ -154,6 +156,8 @@
     if(ph && ph.replace(/\D/g,'').length < 10){ setErr('phone', 'Enter a 10-digit phone number, or leave it blank.'); ok=false; first=first||'phone'; }
     var pc = $('postal').value.trim();
     if(pc && !/^[A-Za-z]\d[A-Za-z] ?\d[A-Za-z]\d$/.test(pc)){ setErr('postal', 'Use a Canadian postal code like V3B 0A5, or leave it blank.'); ok=false; first=first||'postal'; }
+    }
+    if(all || only === 1){
     if(!$('expecting').checked) need('child_name', 'Enter your child’s first name.');
     var b = parseDate($('child_dob').value);
     if(!b){ setErr('child_dob', $('expecting').checked ? 'Enter your due date.' : 'Enter your child’s date of birth.'); ok=false; first=first||'child_dob'; }
@@ -164,15 +168,56 @@
     }
     need('start', 'Choose a start month, or pick “Not sure yet”.');
     need('program', 'Choose a program.');
-    if(!$('consent').checked){ $('consent-err').textContent = 'Tick this box so we can keep your request on the waitlist.'; ok=false; first=first||'consent'; }
-    if(first) $(first).focus({preventScroll:false});
+    }
+    if((all || only === 2) && !$('consent').checked){ $('consent-err').textContent = 'Tick this box so we can keep your request on the waitlist.'; ok=false; first=first||'consent'; }
+    if(first){
+      var fs = $(first).closest('fieldset'), at = [].indexOf.call(sets, fs);
+      if(stepped && at > -1 && at !== step) show(at, false);
+      $(first).focus({preventScroll:false});
+    }
     return ok;
   }
+
+  // ---- three short steps instead of one long form ----
+  var sets = form.querySelectorAll('fieldset'), step = 0, stepped = false, last = sets.length - 1;
+  var stepNames = ['About you', 'Your child', 'Confirm'];
+  var bar = document.createElement('ol'); bar.className = 'stepbar';
+  stepNames.forEach(function(n, i){ var li = document.createElement('li'); li.innerHTML = '<span>'+(i+1)+'</span>'+n; bar.appendChild(li); });
+  var review = document.createElement('div'); review.className = 'review'; sets[last].insertBefore(review, sets[last].children[1] || null);
+  var navRow = document.createElement('div'); navRow.className = 'step-nav';
+  var back = document.createElement('button'); back.type = 'button'; back.className = 'btn quiet'; back.textContent = 'Back';
+  var next = document.createElement('button'); next.type = 'button'; next.className = 'btn'; next.textContent = 'Next';
+  navRow.appendChild(back); navRow.appendChild(next);
+  var submitRow = form.querySelector('.submit-row');
+  form.insertBefore(bar, form.firstChild); form.insertBefore(navRow, submitRow);
+  submitRow.insertBefore(back.cloneNode(true), submitRow.firstChild);
+  var back2 = submitRow.firstChild; back2.addEventListener('click', function(){ show(step-1, true); });
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function fillReview(){
+    var exp = $('expecting').checked, child = $('child_name').value.trim() || (exp ? 'Baby (expecting)' : 'Your child');
+    var st = startSel.options[startSel.selectedIndex] ? startSel.options[startSel.selectedIndex].text : '';
+    var sch = form.querySelector('input[name="schedule"]:checked');
+    review.innerHTML = '<dl><div><dt>You</dt><dd>'+esc($('parent_first').value.trim()+' '+$('parent_last').value.trim())+'<small>'+esc($('email').value.trim())+'</small></dd></div>'+
+      '<div><dt>'+(exp?'Baby':'Child')+'</dt><dd>'+esc(child)+'<small>'+(exp?'Due ':'Born ')+esc($('child_dob').value)+'</small></dd></div>'+
+      '<div><dt>Program</dt><dd>'+esc($('program').value)+'<small>'+esc(st)+(sch?', '+esc(sch.parentNode.textContent.trim().toLowerCase()):'')+'</small></dd></div></dl>';
+  }
+  function show(n, focus){
+    step = Math.max(0, Math.min(last, n));
+    [].forEach.call(sets, function(fs, i){ fs.hidden = (i !== step); });
+    [].forEach.call(bar.children, function(li, i){ li.className = i < step ? 'done' : (i === step ? 'now' : ''); if(i === step) li.setAttribute('aria-current','step'); else li.removeAttribute('aria-current'); });
+    back.hidden = (step === 0); navRow.hidden = (step === last); submitRow.hidden = (step !== last);
+    if(step === last) fillReview();
+    if(focus){ var f = sets[step].querySelector('input:not([type=hidden]),select,textarea'); if(f) f.focus({preventScroll:true}); $('waitlist-card').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'}); }
+  }
+  next.addEventListener('click', function(){ if(validate(step)) show(step+1, true); });
+  back.addEventListener('click', function(){ show(step-1, true); });
+  form.classList.add('stepped'); stepped = true; show(0, false);
 
   var loadedAt = Date.now();
   form.addEventListener('submit', function(ev){
     ev.preventDefault();
     var status = $('form-status'); status.textContent=''; status.classList.remove('error');
+    if(stepped && step < last){ if(validate(step)) show(step+1, true); return; }
     if(!validate()){ status.textContent = 'Check the highlighted fields.'; status.classList.add('error'); return; }
     var fd = new FormData(form);
     var payload = {
@@ -214,7 +259,7 @@
   $('again').addEventListener('click', function(){
     ['child_name','child_dob','notes'].forEach(function(id){ $(id).value=''; });
     $('expecting').checked = false; programTouched = false; $('program').value=''; startSel.value='';
-    syncExpecting(); $('done').hidden = true; form.hidden = false; $('child_name').focus();
+    syncExpecting(); $('done').hidden = true; form.hidden = false; $('consent').checked = false; if(stepped) show(1, false); $('child_name').focus();
   });
   syncExpecting();
 })();
