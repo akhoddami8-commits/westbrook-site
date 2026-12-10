@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf9f1"><title>Explore Westbrook | Room map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@500;600;700;800&display=swap" rel="stylesheet"><style>
+:root{color-scheme:light;font:16px/1.45 Figtree,ui-rounded,"Avenir Next",Avenir,system-ui,sans-serif;color:#263b36;background:transparent}
+*{box-sizing:border-box}body{margin:0}button,select{font:inherit;color:inherit}button,select,[role=button]{cursor:pointer}
+main{max-width:1560px;margin:auto;border:1px solid #d9ddcb;border-radius:24px;overflow:hidden;background:#fffef9}
+header{padding:24px 30px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f7f8ec}
+h1,h2,p{margin:0}h1,h2{font-family:Gabarito,ui-rounded,system-ui,sans-serif}h1{font-size:clamp(22px,2.5vw,34px);letter-spacing:-.055em;line-height:1.1;font-weight:800} .intro{font-size:14px;color:#516157;margin-top:5px}
+.picker{position:relative}.picker:after{content:'⌄';pointer-events:none;position:absolute;right:14px;top:7px;font-weight:800}
+select{appearance:none;border:1px solid #bdc9b7;background:#fffef9;border-radius:100px;padding:9px 34px 9px 16px;font-size:14px;font-weight:650;min-height:44px;max-width:310px}
+.maparea{position:relative;background:#f7f8ec}.viewport{width:100%;overflow:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#b3c4b0 #f2f3e7}
+#map{display:block;width:100%;height:auto;min-width:0}.zoomed #map{width:155%;min-width:1020px}
+.zoom{position:absolute;right:21px;bottom:12px;border:1px solid #c0c9b8;border-radius:999px;background:#fffef7;padding:6px 13px;min-height:40px;font-size:13px;font-weight:700;box-shadow:0 2px 2px #243a2810}
+.room{cursor:pointer;outline:none}.room .halo{fill:none;stroke:transparent;stroke-width:4;pointer-events:none;stroke-linejoin:round}
+.room:hover .halo,.room:focus-visible .halo,.room.active .halo{stroke:#214f43}.room:focus-visible .halo{stroke-width:7;stroke-dasharray:9 4}
+.pin text{font:700 15px Figtree,ui-rounded,"Avenir Next",system-ui,sans-serif;fill:#263b36}.pin .label{fill:#fffdf3;stroke:#9caa94;stroke-width:1.1}.pin .stem{stroke:#687e68;stroke-width:2}.pin{pointer-events:none}
+.pin.active .label,.pin.hot .label{fill:#254e40;stroke:#254e40}.pin.active text,.pin.hot text{fill:white}.pin.active .stem{stroke:#254e40}
+.hit{fill:transparent;pointer-events:all}.keys{display:flex;gap:10px 20px;flex-wrap:wrap;align-items:center;padding:12px 28px;background:#f7f8ec;border-bottom:1px solid #d9ddcb}
+.key{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:#465b4d;font-weight:650}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--colour);border:1px solid #0002}
+.detail{display:grid;grid-template-columns:74px 1fr auto;gap:19px;align-items:center;padding:20px 28px;min-height:125px}
+#badge{width:74px;height:74px;border-radius:20px;display:grid;place-items:center;background:var(--pale)}#badge svg{width:62px;height:62px}
+.overline{font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:10px;color:#4e6657}.detail h2{font-size:clamp(20px,2.2vw,28px);line-height:1.15;letter-spacing:-.045em;margin:4px 0}
+#desc{font-size:15px;color:#4b5851;max-width:68ch}.arrows{display:flex;align-items:center;gap:6px}.arrows button{border:1px solid #becab9;border-radius:50%;width:44px;height:44px;background:#fffef9;font-size:20px}.arrows button:hover,.zoom:hover{background:#e8efdc}
+footer{border-top:1px solid #eceee4;padding:8px 28px;color:#657064;font-size:11px}button:focus-visible,select:focus-visible{outline:3px solid #16554e;outline-offset:2px}
+.sr{clip-path:inset(50%);width:1px;height:1px;overflow:hidden;position:absolute;white-space:nowrap}
+@media(max-width:650px){main{border-radius:18px}header{align-items:flex-start;flex-wrap:wrap;padding:18px 15px 8px;gap:10px}h1{font-size:23px}.intro{font-size:13px}select{max-width:100%;width:100%}.picker{flex:1 1 100%}.detail{grid-template-columns:46px 1fr;gap:10px;padding:16px}.detail h2{font-size:21px}#badge{width:46px;height:46px;border-radius:12px}#badge svg{width:41px;height:41px}.arrows{grid-column:2}#desc{font-size:14px}.keys{padding:8px 14px;gap:5px 12px}.key{font-size:11px}.zoom{position:static;float:right;margin:2px 12px 6px;min-height:40px}.maparea:after{content:'';display:block;clear:both}footer{padding:8px 14px}.viewport:not(.zoomed) .pin text{font-size:22px}.viewport:not(.zoomed) .pin.long .label{display:none}.viewport:not(.zoomed) .pin.long .longtext{display:none}.viewport:not(.zoomed) .pin .compact{display:inline}}
+.compact{display:none}
+@media(max-width:650px){.viewport.zoomed #map{width:1180px}.viewport.zoomed .pin text{font-size:17px}}
+@media(prefers-reduced-motion:no-preference){.bee{animation:drift 4.5s ease-in-out infinite alternate}.pin.active .label{animation:settle .15s ease-out}@keyframes drift{to{transform:translate(10px,-5px) rotate(3deg)}}@keyframes settle{from{opacity:.6}to{opacity:1}}}
+</style></head><body><main>
+<header><div><h1>Explore Westbrook</h1><p class="intro">Tap a space to peek inside.</p></div><label class="picker"><span class="sr">Choose a space to explore</span><select id="choose" aria-label="Choose a space to explore"></select></label></header>
+<div class="maparea"><div id="viewport" class="viewport"><svg id="map" viewBox="0 0 1480 570" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Illustrated cutaway of Westbrook’s proposed floor plan"></svg></div><button class="zoom" id="zoom" type="button" aria-pressed="false">＋ Zoom in</button></div>
+<div class="keys" aria-label="Map key"></div>
+<div class="detail"><div id="badge" aria-hidden="true"></div><div aria-live="polite" aria-atomic="true"><p class="overline" id="category"></p><h2 id="name"></h2><p id="desc"></p></div><div class="arrows"><button id="prev" aria-label="Previous space">←</button><button id="next" aria-label="Next space">→</button></div></div>
+<footer>Based on the preliminary floor plan · Room sizes and furnishings are illustrated.</footer>
+<noscript>Westbrook’s proposed plan includes four infant and toddler rooms, each with a nap room, two rooms for ages 3–5, an after-school room and three play terraces.</noscript>
+</main><script>
+'use strict';
+const groups={
+  infant:{label:'Infant & toddler',base:'#f7d3bf',wall:'#e6af95',ink:'#b66e57',icon:'moon'},
+  preschool:{label:'Ages 3–5',base:'#c7e1ec',wall:'#9ec4d7',ink:'#437d99',icon:'paint'},
+  school:{label:'After school',base:'#c9e4cb',wall:'#a8cfae',ink:'#50866f',icon:'book'},
+  outdoor:{label:'Outdoors',base:'#ede2a6',wall:'#dac383',ink:'#a3893c',icon:'flower'},
+  shared:{label:'Shared spaces',base:'#e6dac2',wall:'#cab89d',ink:'#8e765e',icon:'door'}
+};
+// Coordinates are in a common plan space. Each zone has its own accessible name,
+// marker anchor, polygon and optional dedicated nap-room polygon.
+const box=(x,y,r,b)=>[[x,y],[r,y],[r,b],[x,b]];
+const spaces=[
+ {id:'entry',group:'shared',name:'Check-in, office & staff room',short:'Check-in',mini:'In',desc:'Families arrive from the elevator lobby and check in beside the office. The staff room, with its kitchenette, is just beyond it.',p:[[1200,757],[1271,757],[1271,705],[1307,705],[1307,869],[1277,869],[1277,882],[1200,882]],at:[1240,815]},
+ {id:'r1',group:'preschool',name:'Room 1 · Ages 3–5',short:'Room 1',mini:'1',desc:'Planned for 24 children. This classroom sits at the lobby end of the centre, next to Room 2.',p:[[960,550],[1267,550],[1267,581],[1340,581],[1340,670],[1219,670],[1200,651],[960,651]],at:[1120,625]},
+ {id:'r2',group:'preschool',name:'Room 2 · Ages 3–5',short:'Room 2',mini:'2',desc:'Planned for 24 children. Its long L-shaped footprint wraps around the central hall.',p:[[773,550],[959,550],[959,709],[923,709],[923,870],[836,870],[836,666],[820,666],[820,608],[773,608]],at:[870,612]},
+ {id:'r3',group:'school',name:'Room 3 · After school',short:'Room 3',mini:'3',desc:'A space for 8 school-age children, tucked between Room 2 and the largest play terrace.',p:[[669,550],[771,550],[771,664],[690,664],[648,655]],at:[714,620]},
+ {id:'r4',group:'infant',name:'Room 4 · Infant & toddler',short:'Room 4',mini:'4',desc:'Planned for 8 children. Its own nap room runs along the right-hand side of the classroom.',p:[[635,710],[766,710],[766,841],[680,841],[680,792],[630,792]],nap:box(768,710,809,841),at:[693,767]},
+ {id:'r5',group:'infant',name:'Room 5 · Infant & toddler',short:'Room 5',mini:'5',desc:'Planned for 12 children. The classroom follows the angled terrace edge, with its own nap room at the back.',p:[[436,729],[630,759],[630,839],[614,839],[614,877],[599,877],[599,896],[553,896],[553,831],[436,831]],nap:box(620,843,730,894),at:[525,801]},
+ {id:'r6',group:'infant',name:'Room 6 · Infant & toddler',short:'Room 6',mini:'6',desc:'Planned for 12 children. This middle classroom has its own nap room beside it, along the lower edge of the plan.',p:[[291,707],[434,728],[434,881],[367,881],[367,831],[324,831],[324,809],[291,809]],nap:box(436,834,550,883),at:[362,783]},
+ {id:'r7',group:'infant',name:'Room 7 · Infant & toddler',short:'Room 7',mini:'7',desc:'Planned for 12 children. At the end of the infant and toddler wing, the classroom has its own adjacent nap room.',p:[[157,685],[289,705],[289,777],[275,777],[275,855],[157,855]],nap:box(156,858,247,921),at:[214,775]},
+ {id:'t1',group:'outdoor',name:'Play terrace 1',short:'Terrace 1',mini:'T1',desc:'The largest terrace has about 1,732 sq ft of outdoor play space. The plan assigns it to the two ages 3–5 classrooms in shifts.',p:[[394,492],[677,500],[631,758],[394,720]],at:[515,645]},
+ {id:'t2',group:'outdoor',name:'Play terrace 2',short:'Terrace 2',mini:'T2',desc:'About 813 sq ft of outdoor play space, designated for infant and toddler play on the proposed plan.',p:[[238,485],[391,492],[391,720],[265,699],[265,557],[238,557]],at:[327,643]},
+ {id:'t3',group:'outdoor',name:'Play terrace 3',short:'Terrace 3',mini:'T3',desc:'About 813 sq ft of outdoor play space for infants and toddlers. This terrace sits at the far end of the outdoor area.',p:[[67,554],[264,557],[264,698],[156,681],[156,737],[68,737]],at:[166,641]},
+ {id:'laundry',group:'shared',name:'Laundry',short:'Laundry',mini:'L',desc:'The on-site laundry sits across the hall from Room 1, near the office and staff area.',p:box(1166,706,1200,749),at:[1182,734]}
+];
+const $=id=>document.getElementById(id);
+const ink='#576859',wood='#c48c60',cream='#fff4d9',leaf='#609475',sun='#efbd52',coral='#db886d',blue='#76a8bb';
+const project=([x,y],z=0)=>[Math.round((20+(x-45)*.94+(940-y)*.21)*10)/10,Math.round((61+(y-480)*.82+(x-50)*.083-z)*10)/10];
+const points=(p,z=0)=>p.map(v=>project(v,z).join(',')).join(' ');
+function polygon(p,fill,stroke=ink,sw=1.4,z=0,cls=''){return '<polygon class="'+cls+'" points="'+points(p,z)+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-linejoin="round"/>'}
+function line(a,b,stroke=ink,sw=2,za=0,zb=za){let [x,y]=project(a,za),[u,v]=project(b,zb);return '<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="'+stroke+'" stroke-width="'+sw+'" fill="none" stroke-linecap="round"/>'}
+function face(a,b,z,h,c){return '<polygon points="'+[project(a,z),project(b,z),project(b,h),project(a,h)].join(' ')+'" fill="'+c+'" stroke="'+ink+'" stroke-width="1.15" stroke-linejoin="round"/>'}
+function block(x,y,w,d,h,c=wood,top=cream,z=0){const p=box(x,y,x+w,y+d);return face(p[1],p[2],z,z+h,c)+face(p[2],p[3],z,z+h,c)+polygon(p,top,ink,1.2,z+h)}
+function dot(x,y,rx,ry,c,s='none',w=1){return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'" stroke="'+s+'" stroke-width="'+w+'"/>'}
+function sprite(x,y,art,scale=1,z=0){let [a,b]=project([x,y],z);return '<g transform="translate('+a+' '+b+') scale('+scale+')">'+art+'</g>'}
+function oval(x,y,rx,ry,c,s='none',z=0){return sprite(x,y,dot(0,0,rx,ry,c,s),1,z)}
+function path(d,fill='none',stroke=ink,w=2){return '<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"/>'}
+function tree(x,y,k=1,tone='#8cb287'){return sprite(x,y,dot(4,0,22,6,'#bcc6a3')+path('M0 0 Q2 -14 -1 -30', 'none','#846b4f',5)+path('M-17 -22 C-34 -29 -23 -46 -17 -47 C-20 -66 -2 -73 8 -64 C21 -65 28 -52 23 -42 C38 -28 19 -10 1 -16 Q-9 -14 -17 -22Z',tone,'#627a5c',1.8)+path('M-12 -48 q3 -8 11 -9 M7 -27 q7 -1 10 -8','none','#c9d5a7',2.6)+path('M1 -12 L1 -35 M1 -24 L-7 -31','none','#6e805e',2),k)}
+function plant(x,y,k=1){return sprite(x,y,dot(2,0,12,3,'#bcb79b')+path('M-10 -12 L-7 0 Q0 4 7 0 L10 -12Z','#d69066')+path('M0 -12 Q-22 -38 -10 -36 Q-2 -36 0 -17 Q-3 -47 7 -43 Q16 -36 4 -16 Q16 -31 20 -24 Q21 -16 4 -11Z','#75a782','#547666',1.3)+path('M-10 -12 Q0 -8 10 -12','none','#f6c299',2),k)}
+function shelf(x,y,w){let s=block(x,y,w,10,19,'#b78c60','#e8c496');for(let i=3;i<w-7;i+=7){let h=9+i%6;s+=block(x+i,y+10,4,2,h,['#688d95','#c37863','#e2ac50'][Math.floor(i/7)%3],cream,3)}return s}
+function rug(x,y,w,d,col){const p=box(x,y,x+w,y+d);let s=polygon(p,col,'#fff4df',3);for(let i=4;i<w;i+=7){s+=line([x+i,y+d],[x+i,y+d+4],'#eee3ca',1.4)}s+=line([x+3,y+6],[x+w-3,y+6],'#fff6e0',1.8)+line([x+3,y+d-6],[x+w-3,y+d-6],'#fff6e0',1.8);return s}
+function chair(x,y,c){return block(x,y,10,10,7,'#af906f',c)+block(x,y,10,2,7,'#a98060',c,7)}
+function table(x,y,w=40,d=23,c='#ebc48a'){let s=chair(x+4,y-9,'#8eb9b9')+chair(x+w-14,y-9,'#edac86');for(const a of [2,w-5])for(const b of [2,d-5])s+=block(x+a,y+b,3,3,14,'#a27e5e','#af8e6f');return s+block(x,y,w,d,4,'#b18c63',c,14)+polygon(box(x+w*.26,y+6,x+w*.48,y+17),'#fff2cb','#bcae8d',.7,18)+chair(x+w*.55,y+d+3,'#e5b964')}
+function blocks(x,y){let s=block(x,y,13,13,12,'#be745f','#ecac86')+block(x+15,y,12,12,12,'#709a91','#a6cbb1')+block(x+5,y+1,12,10,12,'#c5a052','#edcc74',12);return s+block(x+28,y+10,10,10,9,'#7894af','#b6d5e3')}
+function rainbow(x,y,k=.8){return sprite(x,y,path('M-21 0 A21 21 0 0 1 21 0','none','#d58269',7)+path('M-14 0 A14 14 0 0 1 14 0','none','#e6bd65',6)+path('M-8 0 A8 8 0 0 1 8 0','none','#82ab9b',6),k)}
+function easel(x,y,k=1){return sprite(x,y,path('M-11 0 L0 -39 L12 0 M-7 -9 L9 -9','none','#967047',3)+path('M-11 -33 L9 -33 L12 -12 L-14 -12Z','#fff5d8')+path('M-10 -16 l6 -8 l5 3 l4 -5 l4 10Z','#90b49c','none')+dot(4,-27,2.7,2.7,sun),k)}
+function child(x,y,shirt,skin,hair,k=1){return sprite(x,y,dot(0,0,8,2.5,'#aaa88b')+path('M-3 -5 l-2 5 m8 -5 l2 5','none','#5c6056',2.8)+path('M-5 -15 q5 -4 10 0 l2 10 q-7 3 -14 0Z',shirt,ink,1)+path('M-5 -13 l-5 6 M5 -13 l5 -4','none',skin,3)+dot(0,-21,6.3,6.6,skin,ink,.8)+path('M-6 -21 Q-8 -30 1 -29 Q8 -29 7 -21 Q2 -21 -1 -25 Q-2 -20 -6 -21Z',hair,'none')+dot(2,-20,0.8,1,ink),k)}
+function cot(x,y,w=26,d=13){return block(x,y,w,d,3,'#a79890','#f7e9d7')+polygon(box(x+9,y+1,x+w-1,y+d-1),'#c1b6d3','#a49cad',.8,3)+polygon(box(x+1,y+2,x+7,y+d-2),'#fff8e7','#b4afa2',.6,3)}
+function moon(x,y){return sprite(x,y,path('M-7 -6 Q-4 1 3 1 Q7 1 10 -3 A9 9 0 1 1 -7 -6Z','#79678b','none')+path('M9 -11 l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1Z','#aa9eb3','none'),.85)}
+function fence(a,b,h=16){const count=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/31);let s=line(a,b,'#af966e',2.8,h-2)+line(a,b,'#b5a280',1.8,h*.45);for(let i=0;i<=count;i++){let p=a.map((v,j)=>v+(b[j]-v)*i/count);s+=line(p,p,'#9d886a',3,0,h)}return s}
+function parasol(x,y,k=1){return sprite(x,y,dot(3,0,23,6,'#c3b889')+path('M0 -1 V-40','none','#92795b',3)+path('M-32 -34 Q-19 -48 0 -54 Q20 -48 32 -34 Q24 -28 16 -33 Q7 -26 0 -31 Q-9 -26 -16 -32 Q-24 -28 -32 -34Z','#e49677',ink,1.3)+path('M-17 -33 Q-10 -48 0 -54 Q-3 -40 0 -31 Q-7 -27 -17 -33Z','#fff0c6','none')+path('M16 -33 Q10 -47 0 -54 Q17 -47 32 -34 Q24 -28 16 -33Z','#fff0c6','none'),k)}
+function slide(x,y){return sprite(x,y,path('M-18 0 V-34 M-6 1 V-34 M-16 -9 h9 M-16 -18 h9 M-16 -27 h9','none','#98774e',3)+path('M-15 -37 L-5 -39 C3 -39 3 -29 10 -22 S21 -8 33 -11 L37 -7 Q23 -1 15 -9 L-4 -31 L-14 -30Z','#d78b62',ink,1.6)+path('M-14 -36 L-6 -37 Q-1 -38 5 -28 L18 -14 Q25 -7 32 -10','none','#f6c47e',3),1)}
+function bedPlants(x,y){let s=block(x,y,54,20,8,'#aa8864','#8b785a');for(let i=0;i<5;i++)s+=sprite(x+6+i*10,y+11,path('M0 -7 Q-12 -20 -5 -20 Q0 -19 1 -13 Q6 -28 10 -23 Q12 -17 3 -8Z','#83a578','none'),.8);return s}
+function windowStrip(a,b){let s=face(a,b,11,30,'#d9ecdf')+line(a,b,'#d0ac80',3.2,10);for(let i=0;i<=3;i++){let p=a.map((v,j)=>v+(b[j]-v)*i/3);s+=line(p,p,'#b59774',2,11,30)}return s}
+function roomArt(id){
+ const light='#edc49e',dark='#93684d',hair='#614c42';
+ switch(id){
+ case 'r1': return windowStrip([987,551],[1106,551])+windowStrip([1138,551],[1240,551])+shelf(977,564,66)+rug(1014,588,111,47,'#a5c9be')+table(1038,597,44,20)+easel(1170,589)+easel(1198,596,.87)+rug(1225,609,81,39,'#dfb591')+blocks(1240,620)+plant(1320,614,.78)+child(1152,630,blue,dark,hair)+child(1201,636,coral,light,'#9e6844');
+ case 'r2':return windowStrip([806,551],[930,551])+shelf(787,564,52)+table(855,578,40,22)+plant(935,580,.65)+rug(848,731,62,91,'#96bdbf')+table(858,769,37,22)+easel(855,706,.82)+child(897,835,sun,dark,hair)+child(851,648,leaf,light,'#a9794c');
+ case 'r3':return shelf(678,557,72)+rug(668,586,76,48,'#99c1a3')+table(683,601,35,20)+child(742,631,coral,dark,hair);
+ case 'r4':return windowStrip([645,711],[725,711])+shelf(643,720,49)+rug(651,744,80,39,'#e3ac91')+blocks(648,777)+rainbow(739,806,.78)+child(703,821,blue,light,hair);
+ case 'r5':return shelf(448,741,52)+rug(480,764,84,43,'#e5b994')+table(478,772,32,18)+rainbow(582,786,.72)+blocks(568,831)+child(609,803,leaf,dark,hair);
+ case 'r6':return shelf(300,719,53)+rainbow(406,759,.78)+rug(317,751,74,47,'#e2ae91')+blocks(320,781)+table(378,838,31,19)+child(411,816,blue,dark,hair);
+ case 'r7':return shelf(168,703,49)+rug(177,736,80,52,'#dda8a1')+rainbow(238,749,.84)+blocks(168,806)+child(242,820,sun,light,hair);
+ case 't1':return bedPlants(412,509)+bedPlants(471,514)+tree(622,552,.74,'#8db390')+rug(449,553,80,46,'#c8ca94')+table(460,573,40,23)+parasol(478,584,.93)+slide(579,602)+child(549,592,coral,light,hair)+child(589,661,blue,dark,hair)+bedPlants(411,682)+plant(600,709,.8);
+ case 't2':return bedPlants(252,499)+tree(362,542,.65,'#acc18c')+table(300,567,35,21)+parasol(316,580,.72)+child(290,610,leaf,dark,hair)+blocks(336,674);
+ case 't3':return bedPlants(83,568)+tree(229,592,.60,'#90b69b')+rug(92,600,72,40,'#b7c69a')+slide(128,616)+child(195,630,sun,dark,hair)+plant(99,698,.7);
+ case 'entry':return block(1204,772,29,14,13,'#b5906c','#efe0bb')+chair(1226,792,blue)+line([1200,819],[1250,819],'#ac987b',3)+block(1202,828,12,43,15,'#bc9673',cream)+table(1230,848,27,16)+block(1280,805,13,42,17,'#bc956d',cream)+plant(1294,854,.72);
+ case 'laundry': return block(1171,717,20,19,17,'#94a8a4','#edf0d9')+sprite(1183,738,dot(0,-8,5.5,5,'#afccce',ink),1);
+ }}
+function napArt(s){if(!s.nap)return '';const [[x,y],,[r,b]]=s.nap;let art=polygon(s.nap,'#e5d9e8','#a59ca9',1.4);for(let j=y+8;j<b-13;j+=22)for(let i=x+5;i<r-24;i+=32)art+=cot(i,j);return art+moon(r-14,b-10)}
+function room(s){
+ const palette=groups[s.group],p=s.p,back=s.group==='outdoor'?0:33;let art=polygon(p,palette.base);
+ if(back){art+=face(p[0],p[1],0,back,palette.wall)+line(p[0],p[1],'#f9ebd1',4,back);}
+ else{art+=fence(p[0],p[1])+fence(p[p.length-1],p[0]);}
+ art+=roomArt(s.id)+napArt(s);
+ return '<g class="room" data-id="'+s.id+'" role="button" tabindex="0" aria-label="'+s.name+'" aria-pressed="false">'+art+polygon(p,'transparent','transparent',1,0,'hit')+polygon(p,'none','none',0,0,'halo')+(s.nap?polygon(s.nap,'none','none',0,0,'halo'):'')+'</g>';
+}
+function pin(s){const [x,y]=project(s.at),w=Math.max(60,18+s.short.length*8);return '<g aria-hidden="true" class="pin long" data-pin="'+s.id+'" transform="translate('+x+' '+y+')"><line class="stem" y1="-4" y2="5"/><rect class="label" x="'+(-w/2)+'" y="-28" width="'+w+'" height="25" rx="12.5"/><text class="longtext" text-anchor="middle" y="-10.5">'+s.short+'</text><g class="compact"><rect class="label" x="-26" y="-32" width="52" height="34" rx="17" style="display:inline"/><text text-anchor="middle" y="-7">'+s.mini+'</text></g><rect class="hit" data-hit="'+s.id+'" x="'+(-w/2)+'" y="-31" width="'+w+'" height="35" rx="8"/></g>'}
+function bee(x,y){return sprite(x,y,path('M-49 8 Q-36 -5 -23 5 T-12 12 Q-19 17 -25 11 Q-28 4 -18 2 Q-10 -2 -5 0','none','#a4ac8a',1.2).replace('fill="none"','stroke-dasharray="2 4" fill="none"')+'<g class="bee">'+dot(-2,-5,3,5,'#e3efe4','#8fa89c',1)+dot(2,-5,3,4,'#e3efe4','#8fa89c',1)+dot(0,0,6,4,'#edc25e','#776e50',1.3)+path('M-1 -3 L-1 3','none','#776e50',2)+dot(4,-1,.8,.8,ink)+'</g>')}
+function render(){
+ let art='<defs><pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="4" cy="7" r="1.1" fill="#aeba9f" opacity=".38"/></pattern><pattern id="tiles" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(5)"><path d="M0 0H16V16" fill="none" stroke="#bcc6b5" stroke-width="1"/></pattern></defs><rect width="1480" height="570" fill="url(#dots)"/>';
+ const outline=[[62,550],[234,550],[234,480],[684,496],[676,543],[1269,543],[1269,577],[1345,577],[1345,705],[1475,705],[1475,875],[1282,875],[1282,943],[1196,943],[1196,751],[1164,751],[1164,700],[989,700],[989,750],[955,750],[955,905],[813,905],[813,930],[149,930],[149,879],[60,879]];
+ art+=polygon(outline,'#d5d6bf','none',0,-12);
+ for(let i=0;i<outline.length;i++)art+=face(outline[i],outline[(i+1)%outline.length],-9,0,'#c1b49d');
+ art+=polygon(outline,'#f1ecdc','#a29a85',2.3)+polygon(outline,'url(#tiles)','none',0);
+ // The elevator lobby and circulation stay visually quiet so the teaching rooms stand out.
+ art+=polygon(box(1346,713,1472,866),'#e2e7d6','#b3beab',1.1);
+ for(let i=0;i<3;i++){art+=block(1354+i*40,717,32,18,9,'#a9b7b0','#d6ded4')}
+ art+=sprite(1396,796,'<text text-anchor="middle" font-size="13" font-weight="700" fill="#5a6a60">Elevator lobby</text>');
+ art+=line([1353,796],[1316,796],'#7a927c',2)+line([1316,796],[1323,790],'#7a927c',2)+line([1316,796],[1323,802],'#7a927c',2);
+ for(const id of ['t3','t2','t1','r3','r2','r1','r7','r6','r5','r4','laundry','entry'])art+=room(spaces.find(s=>s.id===id));
+ art+='<g aria-hidden="true" pointer-events="none">'+bee(536,549)+'</g>'+spaces.map(pin).join('');
+ // Little botanical corner marks, outside the plan.
+ art+=sprite(72,842,path('M-29 6 Q-42 -2 -40 -9 Q-31 -10 -27 3 Q-29 -13 -21 -18 Q-16 -10 -23 6Z','#bbcc9f','none'),.8);
+ $('map').innerHTML=art;
+}
+const badgeArt={
+ door:path('M12 54V21 Q12 6 31 6 Q50 6 50 23V54Z','#d6aa75')+path('M19 53V23 Q19 14 29 13 V53Z','#f0cca1')+path('M32 53V13 Q44 13 44 24V53Z','#93b7ae')+dot(37,35,2,2,'#655d47')+path('M8 55H55','none',ink,3),
+ moon:path('M39 7 C24 8 16 29 29 40 Q38 48 52 42 C43 61 17 59 10 40 C3 21 18 4 39 7Z','#e7bb63')+path('M47 11l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z','#e6ac61'),
+ paint:path('M13 56L31 6L50 56M18 45H44','none','#916d4e',3)+path('M13 15H46L50 41H9Z','#fcf0cf')+path('M13 36l10-13 8 6 8-7 6 14Z','#80ad9d','none')+dot(36,20,3,3,'#dfa75d'),
+ book:path('M6 15Q19 10 31 20Q45 10 56 15V46Q43 43 31 52Q18 44 6 46Z','#eee4b8')+path('M31 21V51 M12 22Q21 20 26 25 M37 26Q44 21 50 22 M12 30Q21 28 26 33','none','#9b9a75',2),
+ flower:path('M31 53V29 M30 44Q16 45 13 34Q24 33 30 44 M31 48Q45 48 49 37Q36 37 31 48','#86ab82')+Array.from({length:6},(_,i)=>'<g transform="rotate('+i*60+' 31 23)">'+dot(31,14,7,10,'#efbd64','#a58651',1.2)+'</g>').join('')+dot(31,23,7,7,'#916646',ink)
+};
+render();
+document.querySelector('.keys').innerHTML=Object.values(groups).map(g=>'<span class="key"><i aria-hidden="true" class="dot" style="--colour:'+g.wall+'"></i>'+g.label+'</span>').join('');
+const choose=$('choose'); for(const s of spaces)choose.add(new Option(s.name,s.id));
+let current=0;
+function selectRoom(id){
+ const n=spaces.findIndex(s=>s.id===id);if(n<0)return;current=n;
+ const s=spaces[n],g=groups[s.group]; choose.value=id;
+ for(const el of document.querySelectorAll('.room')){const active=el.dataset.id===id;el.classList.toggle('active',active);el.setAttribute('aria-pressed',String(active))}
+ for(const el of document.querySelectorAll('.pin'))el.classList.toggle('active',el.dataset.pin===id);
+ $('category').textContent=g.label;$('name').textContent=s.name;$('desc').textContent=s.desc;
+ $('badge').style.setProperty('--pale',g.base);$('badge').innerHTML='<svg viewBox="0 0 64 64">'+badgeArt[g.icon]+'</svg>';
+ if($('viewport').classList.contains('zoomed')){const frame=$('viewport'),loc=project(s.at)[0]/1480*$('map').getBoundingClientRect().width;frame.scrollLeft=loc-frame.clientWidth/2}
+}
+$('map').addEventListener('click',e=>{const el=e.target.closest('[data-hit],[data-id]');if(el)selectRoom(el.dataset.hit||el.dataset.id)});
+$('map').addEventListener('keydown',e=>{if(e.target.dataset.id&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectRoom(e.target.dataset.id)}});
+for(const roomNode of document.querySelectorAll('.room')){
+ const pinNode=document.querySelector('[data-pin="'+roomNode.dataset.id+'"]');
+ roomNode.onpointerenter=roomNode.onfocus=()=>pinNode.classList.add('hot');
+ roomNode.onpointerleave=roomNode.onblur=()=>pinNode.classList.remove('hot');
+}
+choose.onchange=()=>selectRoom(choose.value);
+$('prev').onclick=()=>selectRoom(spaces[(current+spaces.length-1)%spaces.length].id);
+$('next').onclick=()=>selectRoom(spaces[(current+1)%spaces.length].id);
+$('zoom').onclick=()=>{const on=$('viewport').classList.toggle('zoomed');$('zoom').setAttribute('aria-pressed',String(on));$('zoom').textContent=on?'− Fit map':'＋ Zoom in';selectRoom(spaces[current].id)};
+selectRoom('entry');
+</script></body></html>

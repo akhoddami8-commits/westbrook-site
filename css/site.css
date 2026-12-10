@@ -634,4 +634,7 @@ p,li,dd{text-wrap:pretty}
 @keyframes settle{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes arrive{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
 
+/* room explorer on Our centre: a framed page that sets its own height (site.js); these heights are the fallback */
+.explorer{display:block;width:100%;height:clamp(590px,calc(300px + 36vw),790px);border:0;background:transparent;color-scheme:light}
+@media(max-width:650px){.explorer{height:700px}}
 @media print{.head,.foot-hills,.cta-art,.burger{display:none}.phero{background:none}}

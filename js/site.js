@@ -262,4 +262,22 @@
     syncExpecting(); $('done').hidden = true; form.hidden = false; $('consent').checked = false; if(stepped) show(1, false); $('child_name').focus();
   });
   syncExpecting();
+
+})();
+
+(function(){
+  // Our centre: make the room explorer's frame exactly as tall as its content
+  document.querySelectorAll("iframe.explorer").forEach(function(frame){
+    function wire(){
+      try{
+        var panel = frame.contentDocument && frame.contentDocument.querySelector("main");
+        if(!panel) return;
+        var fit = function(){ frame.style.height = Math.ceil(panel.getBoundingClientRect().height) + "px"; };
+        fit();
+        if("ResizeObserver" in window) new ResizeObserver(fit).observe(panel);
+      }catch(e){ /* a frame we cannot read keeps its CSS height */ }
+    }
+    frame.addEventListener("load", wire);
+    wire();
+  });
 })();
