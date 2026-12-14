@@ -14,7 +14,13 @@
 
   // header: border on scroll, footer year
   var head = document.querySelector('.head');
-  var onScroll = function(){ if(head) head.classList.toggle('scrolled', window.scrollY > 8); };
+  var stage = document.querySelector('.hero.stage');
+  var onScroll = function(){
+    if(!head) return;
+    head.classList.toggle('scrolled', window.scrollY > 8);
+    // on the home page the menu sits over the photo, in white, until the page starts to scroll
+    if(stage) head.classList.toggle('on-hero', window.scrollY < 24);
+  };
   window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
   var y = $('year'); if(y) y.textContent = String(Math.max(2026, new Date().getFullYear()));
 
