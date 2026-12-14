@@ -281,3 +281,38 @@
     wire();
   });
 })();
+
+// Smooth scrolling. Off for people who ask their device for less motion; touch screens keep their own scrolling.
+(function(){
+  if(!window.Lenis) return;
+  if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  try{
+    window.westbrookScroll = new Lenis({ autoRaf:true, lerp:0.1, anchors:{ offset:-100 } });
+  }catch(e){ /* the page scrolls normally without it */ }
+})();
+
+// Things rise into place as they come into view, one after another within a row.
+(function(){
+  if(!("IntersectionObserver" in window)) return;
+  if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var single = ".section-head,.split>*,.callout,.cta,.plan,.explorer,.pager,.rows,.ticks,.bleed-photo,.bleed-text>div,.photo-row,.bignums,.wl-wrap>*,.qa>*,.table-panel,.post-list";
+  var rows = ".doors,.parts,.panel-grid,.road,.facts,.steps,.posts";
+  var seen = [];
+  function tag(el, delay){
+    if(el.closest(".hero,.phero,.head,.foot,.marquee") || el.classList.contains("rv")) return;
+    if(el.querySelector(".rv") || (el.parentElement && el.parentElement.closest(".rv"))) return;
+    el.classList.add("rv"); if(delay) el.style.setProperty("--d", delay + "ms"); seen.push(el);
+  }
+  document.querySelectorAll(rows).forEach(function(row){
+    if(row.closest(".hero,.phero")) return;
+    Array.prototype.forEach.call(row.children, function(child, i){ tag(child, Math.min(i, 5) * 90); });
+  });
+  document.querySelectorAll(single).forEach(function(el){ tag(el, 0); });
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } });
+  }, { rootMargin:"0px 0px -7% 0px", threshold:0.01 });
+  seen.forEach(function(el){ io.observe(el); });
+  // never leave anything hidden: if the page is printed or a browser skips the observer, show everything
+  window.addEventListener("beforeprint", function(){ seen.forEach(function(el){ el.classList.add("in"); }); });
+})();
+
