@@ -773,3 +773,43 @@ html.lenis{scroll-behavior:auto}
 @media print{.rv{opacity:1!important;transform:none!important}}
 
 @media print{.head,.foot-hills,.cta-art,.burger{display:none}.phero{background:none}}
+
+/* ---- December 15: playful pointer layer, photos that develop, words that fill, a pause for the band ---- */
+/* the waitlist banner children: tap to hear a note */
+.cta-art .kid{pointer-events:auto;cursor:pointer}
+.cta-art .kid-in{transform:rotate(var(--lean,0deg));transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.cta-art .kid-in.hop{animation:kid-pop .5s cubic-bezier(.3,1.4,.5,1)}
+@keyframes kid-pop{0%{transform:rotate(var(--lean,0deg))}40%{transform:translateY(-16px) rotate(var(--lean,0deg)) scale(1.04)}100%{transform:rotate(var(--lean,0deg))}}
+/* the moving band: children lean and hop; a pause button at its right end */
+.marquee{position:relative}
+.marquee:has(.marquee-pause)::after{content:"";position:absolute;top:0;bottom:0;right:0;width:calc(max(var(--gut),calc((100vw - var(--wrap))/2)) + 120px);background:linear-gradient(90deg,transparent,var(--white) 55%);pointer-events:none}
+.marquee a svg{transform-origin:50% 100%;transform:rotate(var(--lean,0deg));transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.marquee a svg.hop{animation:band-pop .5s cubic-bezier(.3,1.4,.5,1)}
+@keyframes band-pop{0%{transform:rotate(var(--lean,0deg))}40%{transform:translateY(-10px) rotate(var(--lean,0deg))}100%{transform:rotate(var(--lean,0deg))}}
+.marquee.paused .marquee-track{animation-play-state:paused}
+.marquee-pause{position:absolute;z-index:1;right:max(var(--gut),calc((100vw - var(--wrap))/2));top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;
+  border:1.5px solid var(--line);background:var(--white);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;
+  transition:background .15s,border-color .15s}
+.marquee-pause:hover{border-color:var(--ink)}
+.marquee-pause svg{width:18px;height:18px;fill:currentColor}
+.marquee-pause .i-play,.marquee.paused .marquee-pause .i-pause{display:none}
+.marquee.paused .marquee-pause .i-play{display:block}
+/* a label that follows the pointer over program and activity cards */
+.follow{position:fixed;left:0;top:0;z-index:90;pointer-events:none;display:flex;align-items:center;gap:8px;
+  padding:9px 14px 9px 16px;border-radius:999px;background:var(--btn);color:var(--btn-ink);font-weight:600;font-size:.92rem;white-space:nowrap;
+  box-shadow:0 8px 24px rgba(43,38,34,.14)}
+.follow>*{transition:opacity .2s ease}
+.follow span,.follow svg{opacity:0}
+.follow svg{width:16px;height:16px}
+.follow{scale:.6;opacity:0;transition:scale .28s cubic-bezier(.22,1,.36,1),opacity .2s ease}
+.follow.on{scale:1;opacity:1}
+.follow.on span,.follow.on svg{opacity:1}
+/* wide photos develop like a print: from a pale grey sheet to full colour */
+.bleed-photo.develop img{filter:grayscale(1) contrast(.75) brightness(1.18);opacity:.45;transition:filter 1.6s cubic-bezier(.22,1,.36,1),opacity 1.2s ease,transform 1.4s var(--ease)}
+.bleed-photo.develop.developed img{filter:none;opacity:1}
+/* a statement that fills in word by word */
+.filling .fw{color:color-mix(in srgb,currentColor 26%,transparent);transition:color .35s ease}
+.filling .fw.lit{color:inherit}
+.filling{color:var(--ink)}
+@media print{.bleed-photo.develop img{filter:none!important;opacity:1!important}.filling .fw{color:inherit!important}.follow,.marquee-pause{display:none!important}}
+.fill-lead{font-family:var(--display);font-size:clamp(1.3rem,1.9vw,1.65rem);line-height:1.35;font-weight:600;letter-spacing:-.01em;color:var(--ink)}

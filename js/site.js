@@ -293,7 +293,7 @@
   if(!window.Lenis) return;
   if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   try{
-    window.westbrookScroll = new Lenis({ autoRaf:true, lerp:0.1, anchors:{ offset:-100 } });
+    window.westbrookScroll = new Lenis({ autoRaf:true, lerp:0.085, wheelMultiplier:0.95, anchors:{ offset:-100 } });
   }catch(e){ /* the page scrolls normally without it */ }
 })();
 
@@ -301,7 +301,8 @@
 (function(){
   if(!("IntersectionObserver" in window)) return;
   if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var single = ".section-head,.split>*,.callout,.cta,.plan,.explorer,.pager,.rows,.ticks,.bleed-photo,.bleed-text>div,.photo-row,.bignums,.wl-wrap>*,.qa>*,.table-panel,.post-list";
+  // one moment per section: rows of cards rise together; headings, text and panels simply stand
+  var single = ".photo-row,.bignums";
   var rows = ".doors,.parts,.panel-grid,.road,.facts,.steps,.posts";
   var seen = [];
   function tag(el, delay){
@@ -322,3 +323,149 @@
   window.addEventListener("beforeprint", function(){ seen.forEach(function(el){ el.classList.add("in"); }); });
 })();
 
+
+// ---- December 15: playful pointer layer, photos that develop, words that fill, a pause for the band ----
+(function(){
+  'use strict';
+  var mm = window.matchMedia ? function(q){ return matchMedia(q).matches; } : function(){ return false; };
+  var reduce = mm('(prefers-reduced-motion: reduce)');
+  var fine = mm('(hover: hover) and (pointer: fine)');
+
+  // the four notes, shared with the waitlist banner children (sound only ever starts after a click or tap)
+  var actx = null, NOTES = [523.25, 659.25, 783.99, 1046.5];
+  function note(freq){
+    try{
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if(actx.state === 'suspended') actx.resume();
+      var t = actx.currentTime, g = actx.createGain(), o = actx.createOscillator(), o2 = actx.createOscillator(), g2 = actx.createGain();
+      o.type = 'sine'; o.frequency.value = freq; o2.type = 'sine'; o2.frequency.value = freq * 4; g2.gain.value = 0.08;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+      o.connect(g); o2.connect(g2); g2.connect(g); g.connect(actx.destination);
+      o.start(t); o2.start(t); o.stop(t + 1.25); o2.stop(t + 1.25);
+    }catch(e){}
+  }
+  function hop(el){ el.classList.remove('hop'); void el.getBoundingClientRect(); el.classList.add('hop'); }
+
+  // 1. waitlist banner: tap a child to hear their note (works on touch too); they hop when the pointer finds them
+  [].forEach.call(document.querySelectorAll('.cta-art .kid'), function(k, i){
+    var inner = k.querySelector('.kid-in') || k;
+    k.addEventListener('click', function(){ note(NOTES[i % 4]); if(!reduce) hop(inner); });
+    if(fine && !reduce) k.addEventListener('pointerenter', function(){ hop(inner); });
+  });
+  document.querySelectorAll('.cta-art .kid-in').forEach(function(el){ el.addEventListener('animationend', function(){ el.classList.remove('hop'); }); });
+
+  if(!reduce){
+    // 2. the moving band: a pause button (it moves for more than five seconds), and children who hop on hover
+    var band = document.querySelector('.marquee');
+    if(band){
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'marquee-pause'; btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('aria-label', 'Pause the moving band');
+      btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="i-pause" d="M8 6h3v12H8zM13 6h3v12h-3z"/><path class="i-play" d="M8 5.5v13l10.5-6.5z"/></svg>';
+      btn.addEventListener('click', function(){
+        var p = !band.classList.contains('paused');
+        band.classList.toggle('paused', p); btn.setAttribute('aria-pressed', String(p));
+        btn.setAttribute('aria-label', p ? 'Play the moving band' : 'Pause the moving band');
+      });
+      band.appendChild(btn);
+      if(fine) band.querySelectorAll('a').forEach(function(a){
+        var svg = a.querySelector('svg');
+        if(svg){ a.addEventListener('pointerenter', function(){ hop(svg); }); svg.addEventListener('animationend', function(){ svg.classList.remove('hop'); }); }
+      });
+    }
+
+    // 3. children lean toward the pointer, in the band and in the waitlist banner
+    if(fine){
+      var leaners = [].slice.call(document.querySelectorAll('.marquee a svg, .cta-art .kid-in'));
+      var px = -1, py = -1, ticking = false;
+      function lean(){
+        ticking = false;
+        var vh = window.innerHeight;
+        leaners.forEach(function(el){
+          var r = el.getBoundingClientRect();
+          if(r.bottom < 0 || r.top > vh || r.width === 0){ return; }
+          var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+          var dx = px - cx, dy = py - cy, d = Math.sqrt(dx * dx + dy * dy);
+          var pull = Math.max(0, 1 - d / 520);                // only children near the pointer notice it
+          var deg = Math.max(-1, Math.min(1, dx / 260)) * 9 * pull;
+          el.style.setProperty('--lean', deg.toFixed(2) + 'deg');
+        });
+      }
+      document.addEventListener('pointermove', function(e){
+        px = e.clientX; py = e.clientY;
+        if(!ticking){ ticking = true; requestAnimationFrame(lean); }
+      }, {passive:true});
+      document.addEventListener('pointerleave', function(){ leaners.forEach(function(el){ el.style.setProperty('--lean', '0deg'); }); });
+    }
+
+    // 4. a small label follows the pointer over program and activity cards
+    if(fine){
+      var cards = document.querySelectorAll('.door, .part');
+      if(cards.length){
+        var tag = document.createElement('div');
+        tag.className = 'follow'; tag.setAttribute('aria-hidden', 'true');
+        tag.innerHTML = '<span></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        document.body.appendChild(tag);
+        var label = tag.querySelector('span');
+        var tx = 0, ty = 0, x = 0, y = 0, on = false, raf = 0;
+        function step(){
+          x += (tx - x) * 0.2; y += (ty - y) * 0.2;
+          tag.style.transform = 'translate3d(' + (x + 18).toFixed(1) + 'px,' + (y + 20).toFixed(1) + 'px,0)';
+          raf = (on || Math.abs(tx - x) > 0.3 || Math.abs(ty - y) > 0.3) ? requestAnimationFrame(step) : 0;
+        }
+        [].forEach.call(cards, function(c){
+          var text = c.classList.contains('door') ? 'See the program' : 'Read more';
+          c.addEventListener('pointerenter', function(e){
+            label.textContent = text;
+            if(!on){ x = tx = e.clientX; y = ty = e.clientY; }
+            on = true; tag.classList.add('on');
+            if(!raf) raf = requestAnimationFrame(step);
+          });
+          c.addEventListener('pointermove', function(e){ tx = e.clientX; ty = e.clientY; if(!on){ on = true; tag.classList.add('on'); if(!raf) raf = requestAnimationFrame(step); } });
+          c.addEventListener('pointerleave', function(){ on = false; tag.classList.remove('on'); });
+        });
+        window.addEventListener('scroll', function(){ if(on){ on = false; tag.classList.remove('on'); } }, {passive:true});
+      }
+    }
+
+    // 5. the wide photos develop like a print the first time they come into view
+    if('IntersectionObserver' in window){
+      var prints = document.querySelectorAll('.bleed-photo');
+      if(prints.length){
+        var pio = new IntersectionObserver(function(es){
+          es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('developed'); pio.unobserve(en.target); } });
+        }, {rootMargin:'0px 0px -18% 0px', threshold:0.15});
+        [].forEach.call(prints, function(p){ p.classList.add('develop'); pio.observe(p); });
+        window.addEventListener('beforeprint', function(){ [].forEach.call(prints, function(p){ p.classList.add('developed'); }); });
+      }
+    }
+
+    // 6. a statement fills in word by word as it scrolls through the screen
+    var fills = [].slice.call(document.querySelectorAll('[data-fill]'));
+    if(fills.length){
+      var groups = fills.map(function(el){
+        var words = el.textContent.trim().split(/\s+/);
+        el.setAttribute('aria-label', el.textContent.trim());
+        el.innerHTML = words.map(function(w){ return '<span class="fw" aria-hidden="true">' + w.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>'; }).join(' ');
+        el.classList.add('filling');
+        return { el: el, words: [].slice.call(el.querySelectorAll('.fw')), lit: 0 };
+      });
+      var fTick = false;
+      function fill(){
+        fTick = false;
+        var vh = window.innerHeight;
+        groups.forEach(function(g){
+          var r = g.el.getBoundingClientRect();
+          var p = (vh * 0.86 - r.top) / (vh * 0.5);          // starts low on the screen, done by the middle
+          var n = Math.round(Math.max(0, Math.min(1, p)) * g.words.length);
+          if(n === g.lit) return;
+          g.words.forEach(function(w, i){ w.classList.toggle('lit', i < n); });
+          g.lit = n;
+        });
+      }
+      window.addEventListener('scroll', function(){ if(!fTick){ fTick = true; requestAnimationFrame(fill); } }, {passive:true});
+      window.addEventListener('resize', fill); fill();
+      window.addEventListener('beforeprint', function(){ groups.forEach(function(g){ g.words.forEach(function(w){ w.classList.add('lit'); }); }); });
+    }
+  }
+})();
