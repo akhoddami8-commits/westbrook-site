@@ -355,6 +355,8 @@ main{display:block}
 
 /* closing call to action */
 .cta{position:relative;overflow:hidden;background:var(--butter);border-radius:44px 44px 44px 150px;padding:clamp(34px,6vw,76px);padding-right:clamp(34px,40%,520px);padding-bottom:calc(clamp(34px,6vw,76px) + 44px);min-height:300px}
+.cta-status{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin:0 0 18px;font-weight:600;font-size:.98rem;color:var(--ink)}
+.cta-status i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--meadow);box-shadow:0 0 0 4px color-mix(in srgb,var(--meadow) 28%,transparent)}
 .cta h2{margin-bottom:14px}
 .cta p{max-width:30em}
 .cta-art{position:absolute;left:0;right:0;bottom:0;height:clamp(210px,27vw,310px);pointer-events:none}

@@ -34,7 +34,6 @@ html.wb-motion:not(.wb-go) .stage h1:not([data-split]){visibility:hidden}
 html.wb-motion:not(.wb-go) .stage h1 .ln>span{transform:translateY(108%)}
 html.wb-go .stage h1 .ln>span{transform:none;transition:transform .95s cubic-bezier(.22,1,.36,1) calc(var(--i,0)*.11s + .08s)}
 html.wb-go .stage-photo{animation:photo-settle 1.7s cubic-bezier(.22,1,.36,1) both}
-html.wb-go .stage-text>.hero-status{animation:rise .7s cubic-bezier(.22,1,.36,1) 0s both}
 html.wb-go .stage-text>.lede{animation:rise .8s cubic-bezier(.22,1,.36,1) .42s both}
 html.wb-go .stage-text>.actions{animation:rise .8s cubic-bezier(.22,1,.36,1) .52s both}
 html.wb-go .stage-text>.small{animation:rise .8s cubic-bezier(.22,1,.36,1) .62s both}
