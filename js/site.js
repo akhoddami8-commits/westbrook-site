@@ -398,42 +398,6 @@
       document.addEventListener('pointerleave', function(){ leaners.forEach(function(el){ el.style.setProperty('--lean', '0deg'); }); });
     }
 
-    // 4. a small label follows the pointer over program and activity cards
-    if(fine){
-      var cards = document.querySelectorAll('.door, .part');
-      if(cards.length){
-        var tag = document.createElement('div');
-        tag.className = 'follow'; tag.setAttribute('aria-hidden', 'true');
-        tag.innerHTML = '<span></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-        document.body.appendChild(tag);
-        var label = tag.querySelector('span');
-        var tx = 0, ty = 0, x = 0, y = 0, on = false, raf = 0;
-        function step(){
-          x += (tx - x) * 0.2; y += (ty - y) * 0.2;
-          tag.style.transform = 'translate3d(' + (x + 18).toFixed(1) + 'px,' + (y + 20).toFixed(1) + 'px,0)';
-          raf = (on || Math.abs(tx - x) > 0.3 || Math.abs(ty - y) > 0.3) ? requestAnimationFrame(step) : 0;
-        }
-        [].forEach.call(cards, function(c){
-          var text = c.classList.contains('door') ? 'See the program' : 'Read more';
-          var art = c.querySelector('.door-art, .part-art');   // shown over the photo only, so it never covers a card's title
-          function inArt(e){ if(!art) return true; var r = art.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }
-          function show(e){
-            label.textContent = text;
-            if(!on){ x = tx = e.clientX; y = ty = e.clientY; }
-            on = true; tag.classList.add('on');
-            if(!raf) raf = requestAnimationFrame(step);
-          }
-          c.addEventListener('pointerenter', function(e){ if(inArt(e)) show(e); });
-          c.addEventListener('pointermove', function(e){
-            tx = e.clientX; ty = e.clientY;
-            if(inArt(e)){ if(!on) show(e); } else if(on){ on = false; tag.classList.remove('on'); }
-          });
-          c.addEventListener('pointerleave', function(){ on = false; tag.classList.remove('on'); });
-        });
-        window.addEventListener('scroll', function(){ if(on){ on = false; tag.classList.remove('on'); } }, {passive:true});
-      }
-    }
-
     // 5. the wide photos develop like a print the first time they come into view
     if('IntersectionObserver' in window){
       var prints = document.querySelectorAll('.bleed-photo');

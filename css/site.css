@@ -794,16 +794,6 @@ html.lenis{scroll-behavior:auto}
 .marquee-pause svg{width:18px;height:18px;fill:currentColor}
 .marquee-pause .i-play,.marquee.paused .marquee-pause .i-pause{display:none}
 .marquee.paused .marquee-pause .i-play{display:block}
-/* a label that follows the pointer over program and activity cards */
-.follow{position:fixed;left:0;top:0;z-index:90;pointer-events:none;display:flex;align-items:center;gap:8px;
-  padding:9px 14px 9px 16px;border-radius:999px;background:var(--btn);color:var(--btn-ink);font-weight:600;font-size:.92rem;white-space:nowrap;
-  box-shadow:0 8px 24px rgba(43,38,34,.14)}
-.follow>*{transition:opacity .2s ease}
-.follow span,.follow svg{opacity:0}
-.follow svg{width:16px;height:16px}
-.follow{scale:.6;opacity:0;transition:scale .28s cubic-bezier(.22,1,.36,1),opacity .2s ease}
-.follow.on{scale:1;opacity:1}
-.follow.on span,.follow.on svg{opacity:1}
 /* wide photos develop like a print: from a pale grey sheet to full colour */
 .bleed-photo.develop img{filter:grayscale(1) contrast(.75) brightness(1.18);opacity:.45;transition:filter 1.6s cubic-bezier(.22,1,.36,1),opacity 1.2s ease,transform 1.4s var(--ease)}
 .bleed-photo.develop.developed img{filter:none;opacity:1}
@@ -811,7 +801,7 @@ html.lenis{scroll-behavior:auto}
 .filling .fw{color:color-mix(in srgb,currentColor 26%,transparent);transition:color .35s ease}
 .filling .fw.lit{color:inherit}
 .filling{color:var(--ink)}
-@media print{.bleed-photo.develop img{filter:none!important;opacity:1!important}.filling .fw{color:inherit!important}.follow,.marquee-pause{display:none!important}}
+@media print{.bleed-photo.develop img{filter:none!important;opacity:1!important}.filling .fw{color:inherit!important}.marquee-pause{display:none!important}}
 .fill-lead{font-family:var(--display);font-size:clamp(1.3rem,1.9vw,1.65rem);line-height:1.35;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
 
 /* program cards, December 15: one left edge; the name, ages and room facts read as one group, then the text, then one link */
