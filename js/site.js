@@ -415,13 +415,19 @@
         }
         [].forEach.call(cards, function(c){
           var text = c.classList.contains('door') ? 'See the program' : 'Read more';
-          c.addEventListener('pointerenter', function(e){
+          var art = c.querySelector('.door-art, .part-art');   // shown over the photo only, so it never covers a card's title
+          function inArt(e){ if(!art) return true; var r = art.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }
+          function show(e){
             label.textContent = text;
             if(!on){ x = tx = e.clientX; y = ty = e.clientY; }
             on = true; tag.classList.add('on');
             if(!raf) raf = requestAnimationFrame(step);
+          }
+          c.addEventListener('pointerenter', function(e){ if(inArt(e)) show(e); });
+          c.addEventListener('pointermove', function(e){
+            tx = e.clientX; ty = e.clientY;
+            if(inArt(e)){ if(!on) show(e); } else if(on){ on = false; tag.classList.remove('on'); }
           });
-          c.addEventListener('pointermove', function(e){ tx = e.clientX; ty = e.clientY; if(!on){ on = true; tag.classList.add('on'); if(!raf) raf = requestAnimationFrame(step); } });
           c.addEventListener('pointerleave', function(){ on = false; tag.classList.remove('on'); });
         });
         window.addEventListener('scroll', function(){ if(on){ on = false; tag.classList.remove('on'); } }, {passive:true});
