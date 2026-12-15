@@ -813,3 +813,19 @@ html.lenis{scroll-behavior:auto}
 .filling{color:var(--ink)}
 @media print{.bleed-photo.develop img{filter:none!important;opacity:1!important}.filling .fw{color:inherit!important}.follow,.marquee-pause{display:none!important}}
 .fill-lead{font-family:var(--display);font-size:clamp(1.3rem,1.9vw,1.65rem);line-height:1.35;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+
+/* program cards, December 15: one left edge; the name, ages and room facts read as one group, then the text, then one link */
+.door-body{padding:26px 30px 28px;gap:0}
+.door-head{display:flex;flex-direction:column;gap:4px}
+.door-head h3{margin:0;font-size:clamp(1.6rem,2.1vw,1.9rem);line-height:1.1}
+.door .door-head .age{order:0;margin:0;font-size:1rem;font-weight:600;color:color-mix(in srgb,var(--ink) 72%,transparent)}
+.door .door-facts{list-style:none;margin:14px 0 0;padding:0;border:0;display:flex;flex-wrap:wrap;gap:8px;font-size:.9rem;font-weight:600;color:var(--ink)}
+.door .door-facts li{padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--white) 70%,transparent);line-height:1.3}
+.door .door-text{margin:16px 0 0;color:var(--text)}
+.door-cta{margin-top:auto;padding-top:22px;display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font-weight:600;color:var(--ink);
+  text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:2px;text-underline-offset:5px;transition:text-decoration-color .2s ease}
+.door-cta svg{width:16px;height:16px;transition:transform .2s ease}
+.door:hover .door-cta,.door:focus-within .door-cta{text-decoration-color:var(--sun)}
+.door:hover .door-cta svg,.door:focus-within .door-cta svg{transform:translateX(3px)}
+.door-go{display:none}
+.door ul.door-facts{padding-right:0}
