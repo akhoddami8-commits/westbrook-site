@@ -208,6 +208,7 @@
       '<div><dt>Program</dt><dd>'+esc($('program').value)+'<small>'+esc(st)+(sch?', '+esc(sch.parentNode.textContent.trim().toLowerCase()):'')+'</small></dd></div></dl>';
   }
   function show(n, focus){
+    if(focus) form.setAttribute('data-dir', n > step ? 'fwd' : 'back');
     step = Math.max(0, Math.min(last, n));
     [].forEach.call(sets, function(fs, i){ fs.hidden = (i !== step); });
     [].forEach.call(bar.children, function(li, i){ li.className = i < step ? 'done' : (i === step ? 'now' : ''); if(i === step) li.setAttribute('aria-current','step'); else li.removeAttribute('aria-current'); });
@@ -437,5 +438,93 @@
       window.addEventListener('resize', fill); fill();
       window.addEventListener('beforeprint', function(){ groups.forEach(function(g){ g.words.forEach(function(w){ w.classList.add('lit'); }); }); });
     }
+  }
+})();
+
+// ---- December 15, part 2: the day in five moments, the header, page transitions ----
+(function(){
+  'use strict';
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var head = document.querySelector('.head');
+  var root = document.documentElement;
+  function headH(){ return head ? head.getBoundingClientRect().height : 0; }
+
+  // 10. header: a progress line; it tucks away on the way down and returns on the way up
+  if(head){
+    var bar = document.createElement('span'); bar.className = 'head-progress'; bar.setAttribute('aria-hidden', 'true');
+    head.appendChild(bar);
+    var nav = document.getElementById('nav');
+    var lastY = window.scrollY, ticking = false;
+    function onScroll(){
+      ticking = false;
+      var y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.setProperty('--p', max > 0 ? Math.min(1, y / max).toFixed(4) : 0);
+      if(!reduce){
+        var menuOpen = nav && nav.classList.contains('open');
+        var focusInHead = head.contains(document.activeElement) && document.activeElement !== document.body;
+        if(y < 140 || menuOpen || focusInHead || y < lastY - 4) head.classList.remove('tucked');
+        else if(y > lastY + 4) head.classList.add('tucked');
+      }
+      lastY = y;
+    }
+    window.addEventListener('scroll', function(){ if(!ticking){ ticking = true; requestAnimationFrame(onScroll); } }, {passive:true});
+    head.addEventListener('focusin', function(){ head.classList.remove('tucked'); });
+    onScroll();
+  }
+
+  // 7. the day in five moments
+  var box = document.querySelector('.chapters');
+  if(box && !reduce){
+    var list = box.querySelector('.chapters-list');
+    var chapters = [].slice.call(box.querySelectorAll('.chapter'));
+    var n = chapters.length;
+    box.style.setProperty('--n', n);
+    box.classList.add('live');
+    chapters.forEach(function(c){ var img = c.querySelector('img'); if(img) img.loading = 'eager'; });
+    var dots = document.createElement('ol'); dots.className = 'chapters-dots'; dots.setAttribute('aria-hidden', 'true');
+    chapters.forEach(function(){ dots.appendChild(document.createElement('li')); });
+    list.appendChild(dots);
+    var dotEls = [].slice.call(dots.children), current = -1, cTick = false;
+    function place(){
+      cTick = false;
+      var r = box.getBoundingClientRect();
+      var stage = window.innerHeight - 24;
+      var travel = Math.max(1, r.height - stage);
+      var p = Math.max(0, Math.min(1, (12 - r.top) / travel));   // 0 at the start, 1 when the last chapter has settled
+      var f = p * (n - 1);
+      chapters.forEach(function(c, i){
+        if(i === 0) return;
+        var cover = Math.max(0, Math.min(1, i - f));            // 1 = still hidden below, 0 = fully uncovered
+        c.style.setProperty('--cover', cover.toFixed(4));
+      });
+      var on = Math.min(n - 1, Math.round(f));
+      if(on !== current){
+        chapters.forEach(function(c, i){ c.classList.toggle('on', i === on); });
+        dotEls.forEach(function(d, i){ d.classList.toggle('on', i === on); });
+        current = on;
+      }
+    }
+    window.addEventListener('scroll', function(){ if(!cTick){ cTick = true; requestAnimationFrame(place); } }, {passive:true});
+    window.addEventListener('resize', place);
+    place();
+    window.addEventListener('beforeprint', function(){ box.classList.remove('live'); });
+    window.addEventListener('afterprint', function(){ box.classList.add('live'); place(); });
+  }
+
+  // 9. page transitions: the photo of the card you click becomes the top photo of the next page
+  if(!reduce && 'startViewTransition' in document){
+    document.addEventListener('click', function(e){
+      var a = e.target.closest('a'); if(!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      var card = a.closest('.door, .part'); if(!card) return;
+      var img = card.querySelector('.door-art img, .part-photo'); if(!img) return;
+      document.querySelectorAll('.phero .frame img').forEach(function(i){ i.style.viewTransitionName = 'none'; });
+      document.querySelectorAll('[style*="view-transition-name"]').forEach(function(el){ if(el !== img && !el.matches('.phero .frame img')) el.style.viewTransitionName = ''; });
+      img.style.viewTransitionName = 'page-photo';
+    });
+    // coming back with the browser's back button: clear the names so the old page is clean
+    window.addEventListener('pageshow', function(e){
+      if(!e.persisted) return;
+      document.querySelectorAll('.door-art img, .part-photo, .phero .frame img').forEach(function(i){ i.style.viewTransitionName = ''; });
+    });
   }
 })();

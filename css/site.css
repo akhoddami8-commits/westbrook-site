@@ -819,3 +819,75 @@ html.lenis{scroll-behavior:auto}
 .door:hover .door-cta svg,.door:focus-within .door-cta svg{transform:translateX(3px)}
 .door-go{display:none}
 .door ul.door-facts{padding-right:0}
+
+/* ---- December 15, part 2: the day in five moments, header, phone menu, page transitions, one hover system ---- */
+/* 7. the day in five moments. Without scripts or with reduced motion: five photographs with their words, side by side */
+.chapters-section .section-head{margin-bottom:clamp(26px,4vw,44px)}
+.chapters{max-width:var(--wrap);margin:0 auto;padding:0 var(--gut)}
+.chapters-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:22px}
+.chapter-photo{margin:0 0 14px}
+.chapter-photo img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r-l,28px)}
+.chapter-text .t{font-weight:600;font-size:.95rem;color:var(--soft);margin:0 0 4px}
+.chapter-text h3{font-size:1.4rem;margin:0 0 6px}
+.chapter-text p:last-child{margin:0}
+/* live: one photograph the width of the page, each next one uncovered from its foot, the words on a panel at lower left */
+.chapters.live{max-width:none;padding:0;height:calc(var(--n,5) * 68svh + 100svh)}
+.chapters.live .chapters-list{position:sticky;top:12px;height:calc(100svh - 24px);display:block;overflow:hidden;
+  margin:0 max(var(--gut),calc((100vw - var(--wrap))/2));border-radius:var(--r-l,28px)}
+.chapters.live .chapter{position:absolute;inset:0}
+.chapters.live .chapter-photo{position:absolute;inset:0;margin:0;clip-path:inset(calc(var(--cover,1) * 100%) 0 0 0);will-change:clip-path}
+.chapters.live .chapter:first-child .chapter-photo{clip-path:none}
+.chapters.live .chapter-photo img{height:100%;aspect-ratio:auto;border-radius:0;transform:scale(calc(1 + var(--cover,0) * .06))}
+.chapters.live .chapter-text{position:absolute;z-index:3;left:clamp(16px,3vw,40px);bottom:clamp(16px,3vw,40px);max-width:min(26em,calc(100% - 32px));
+  background:var(--paper);border-radius:22px;padding:clamp(18px,2.2vw,28px);box-shadow:0 18px 40px -24px rgba(43,38,34,.45);
+  opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .55s cubic-bezier(.22,1,.36,1)}
+.chapters.live .chapter.on .chapter-text{opacity:1;transform:none}
+.chapters.live .chapter-text h3{font-size:clamp(1.5rem,2.4vw,2.1rem)}
+.chapters-dots{position:absolute;right:clamp(16px,3vw,40px);bottom:clamp(16px,3vw,40px);display:flex;gap:8px;z-index:2;list-style:none;margin:0;padding:8px 12px;border-radius:999px;background:color-mix(in srgb,var(--paper) 85%,transparent)}
+.chapters-dots li{width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,var(--ink) 25%,transparent);transition:background-color .3s,transform .3s}
+.chapters-dots li.on{background:var(--ink);transform:scale(1.25)}
+@media (max-width:600px){
+  .chapters.live .chapters-list{margin:0 var(--gut)}
+  .chapters.live .chapter-text{left:12px;right:12px;bottom:12px;max-width:none}
+  .chapters-dots{top:12px;bottom:auto;right:12px}
+}
+
+/* 10. the header steps out of the way on the way down and comes back on the way up; a thin progress line under it */
+.head{transition:background-color .35s,border-color .35s,transform .4s cubic-bezier(.22,1,.36,1)}
+.head.tucked{transform:translateY(-100%)}
+.head-progress{position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--sun);transform-origin:0 50%;transform:scaleX(var(--p,0));pointer-events:none}
+.head.on-hero .head-progress{opacity:0}
+/* the phone menu: full screen, links slide in one after another */
+@media (max-width:1040px){
+  .nav.open>*{animation:menu-in .42s cubic-bezier(.22,1,.36,1) both}
+  .nav.open>*:nth-child(2){animation-delay:.04s}.nav.open>*:nth-child(3){animation-delay:.08s}.nav.open>*:nth-child(4){animation-delay:.12s}
+  .nav.open>*:nth-child(5){animation-delay:.16s}.nav.open>*:nth-child(6){animation-delay:.2s}.nav.open>*:nth-child(7){animation-delay:.24s}
+  .nav.open{animation:menu-bg .3s ease both}
+}
+@keyframes menu-in{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes menu-bg{from{opacity:0}to{opacity:1}}
+
+/* 9. a card's photo grows into the top photo of the page it opens (Chrome, Edge and recent Safari) */
+@media (prefers-reduced-motion:no-preference){
+  .phero .frame img{view-transition-name:page-photo}
+  ::view-transition-group(page-photo){animation-duration:.55s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  ::view-transition-old(page-photo),::view-transition-new(page-photo){height:100%;object-fit:cover;overflow:clip}
+}
+
+/* 8. one hover system: buttons step up and press down, arrows nudge, keyboard focus always visible */
+.btn:active{transform:translateY(1px) scale(.985);box-shadow:none;transition-duration:.09s}
+.pager a b{transition:color .2s}
+.pager a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:var(--sun)}
+.marquee a:focus-visible{outline-offset:-6px}
+.door h3 a:focus-visible{outline:0}
+.door h3 a:focus-visible::after{outline:3px solid var(--ink);outline-offset:4px;border-radius:var(--r-l,28px)}
+.stepped[data-dir="fwd"] fieldset{animation:step-in .45s cubic-bezier(.22,1,.36,1) both;--from:28px}
+.stepped[data-dir="back"] fieldset{animation:step-in .45s cubic-bezier(.22,1,.36,1) both;--from:-28px}
+@keyframes step-in{from{opacity:0;transform:translateX(var(--from))}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .head.tucked{transform:none}.nav.open,.nav.open>*{animation:none}
+  .stepped[data-dir] fieldset{animation:none}
+}
+@media print{.head-progress,.chapters-dots{display:none}.chapters.live{height:auto}.chapters.live .chapters-list{position:static;height:auto}}
+/* the logo link is a full 44px tap target */
+.brand{padding-block:8px}
