@@ -1,0 +1,58 @@
+/* Westbrook home: preloader, hero entrance and pointer-aware hero (December 15, 2026).
+   Everything here only runs when site scripts run (html.wb-js) and the visitor has not asked for reduced motion. */
+
+/* ---------- preloader: the four children hop in, join hands, the wordmark appears, the screen lifts ---------- */
+.intro{display:none}
+html.wb-intro .intro{display:flex;position:fixed;inset:0;z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3vh,30px);
+  background:var(--paper,#FFFCF6);cursor:pointer;
+  animation:intro-failsafe 0s linear 3.2s forwards}
+.intro-kids{display:block;height:clamp(96px,15vh,148px);width:auto;overflow:visible}
+.intro-kids g{transform-box:fill-box;transform-origin:50% 100%;opacity:0;
+  animation:kid-hop .62s cubic-bezier(.3,1.5,.5,1) both, kid-join .38s var(--ease,cubic-bezier(.22,1,.36,1)) .7s both}
+.intro-kids g:nth-of-type(1){--from:-22px;animation-delay:0s,.72s}
+.intro-kids g:nth-of-type(2){--from:-8px;animation-delay:.11s,.72s}
+.intro-kids g:nth-of-type(3){--from:8px;animation-delay:.22s,.72s}
+.intro-kids g:nth-of-type(4){--from:22px;animation-delay:.33s,.72s}
+.intro-word{height:clamp(26px,3.6vh,36px);width:auto;opacity:0;animation:word-in .5s var(--ease,cubic-bezier(.22,1,.36,1)) .78s both}
+.intro-word path{fill:var(--ink)}
+html.wb-intro.wb-lift .intro{animation:intro-lift .62s cubic-bezier(.76,0,.24,1) forwards}
+html.wb-intro.wb-lift .intro-kids,html.wb-intro.wb-lift .intro-word{transition:transform .5s cubic-bezier(.76,0,.24,1),opacity .3s;transform:translateY(-24px);opacity:0}
+@keyframes kid-hop{0%{opacity:0;transform:translate(var(--from),28px) scale(.86)}55%{opacity:1;transform:translate(var(--from),-14px) scale(1.03)}100%{opacity:1;transform:translate(var(--from),0)}}
+@keyframes kid-join{from{opacity:1;transform:translate(var(--from),0)}to{opacity:1;transform:none}}
+@keyframes word-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes intro-lift{to{transform:translateY(-100%);visibility:hidden}}
+@keyframes intro-failsafe{to{visibility:hidden;opacity:0;pointer-events:none}}
+html.wb-intro.wb-done .intro{display:none}
+
+/* ---------- hero entrance: plays once, right after the preloader lifts (or at once on later visits) ---------- */
+html.wb-motion .hero-text>*{animation:none}
+html.wb-motion .stage-photo{animation:none}
+html.wb-motion:not(.wb-go) .stage-text>:not(h1),html.wb-motion:not(.wb-go) .stage .facts>div,html.wb-motion:not(.wb-go) .stage-photo{opacity:0}
+html.wb-motion:not(.wb-go) .stage h1:not([data-split]){visibility:hidden}
+.stage h1 .ln{display:block;overflow:clip;padding-bottom:.08em;margin-bottom:-.08em}
+.stage h1 .ln>span{display:inline-block}
+html.wb-motion:not(.wb-go) .stage h1 .ln>span{transform:translateY(108%)}
+html.wb-go .stage h1 .ln>span{transform:none;transition:transform .95s cubic-bezier(.22,1,.36,1) calc(var(--i,0)*.11s + .08s)}
+html.wb-go .stage-photo{animation:photo-settle 1.7s cubic-bezier(.22,1,.36,1) both}
+html.wb-go .stage-text>.hero-status{animation:rise .7s cubic-bezier(.22,1,.36,1) 0s both}
+html.wb-go .stage-text>.lede{animation:rise .8s cubic-bezier(.22,1,.36,1) .42s both}
+html.wb-go .stage-text>.actions{animation:rise .8s cubic-bezier(.22,1,.36,1) .52s both}
+html.wb-go .stage-text>.small{animation:rise .8s cubic-bezier(.22,1,.36,1) .62s both}
+html.wb-go .stage .facts>div{animation:rise .7s cubic-bezier(.22,1,.36,1) both}
+html.wb-go .stage .facts>div:nth-child(1){animation-delay:.66s}
+html.wb-go .stage .facts>div:nth-child(2){animation-delay:.73s}
+html.wb-go .stage .facts>div:nth-child(3){animation-delay:.80s}
+html.wb-go .stage .facts>div:nth-child(4){animation-delay:.87s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes photo-settle{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+
+/* ---------- pointer-aware hero (mouse and trackpad only) ---------- */
+.stage-light{position:absolute;inset:0;z-index:-2;pointer-events:none;opacity:0;transition:opacity .6s ease;
+  background:radial-gradient(clamp(320px,34vw,560px) circle at var(--lx,30%) var(--ly,45%),rgba(255,196,150,.24),rgba(255,160,120,.08) 45%,transparent 70%)}
+.hero.stage.lit .stage-light{opacity:1}
+.hero.stage{z-index:0}
+.stage-photo{z-index:-1}
+html.wb-pointer .stage-photo,html.wb-pointer .stage-text{will-change:translate}
+
+/* print and no-motion: everything as written */
+@media print{.intro{display:none!important}}
